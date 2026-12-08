@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tulisan "KBBI" di toolbar: 24sp -->
+    <style name="ASN.Text.AppTitle" parent="">
+        <item name="android:textSize">@dimen/asn_text_app_title</item>
+        <item name="android:fontFamily">@font/manrope_semibold</item>
+        <item name="fontFamily">@font/manrope_semibold</item>
+        <item name="android:textColor">@color/asn_text_primary</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <!-- Kata utama (headword) pada daftar hasil: 18sp -->
+    <style name="ASN.Text.Headword" parent="">
+        <item name="android:textSize">@dimen/asn_text_headword</item>
+        <item name="android:fontFamily">@font/manrope_semibold</item>
+        <item name="fontFamily">@font/manrope_semibold</item>
+        <item name="android:textColor">@color/asn_text_primary</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <!-- Kolom pencarian (teks ketikan dan placeholder/hint): 18sp -->
+    <style name="ASN.Text.Input" parent="">
+        <item name="android:textSize">@dimen/asn_text_input</item>
+        <item name="android:fontFamily">@font/manrope_regular</item>
+        <item name="fontFamily">@font/manrope_regular</item>
+        <item name="android:textColor">@color/asn_text_primary</item>
+        <item name="android:letterSpacing">0.009</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:lineSpacingExtra">2sp</item>
+    </style>
+    <!-- Arti dan seluruh sub-section (Definisi, Contoh, Turunan, dst.): 14,5sp -->
+    <style name="ASN.Text.Definition" parent="">
+        <item name="android:textSize">@dimen/asn_text_definition</item>
+        <item name="android:fontFamily">@font/manrope_regular</item>
+        <item name="fontFamily">@font/manrope_regular</item>
+        <item name="android:textColor">@color/asn_text_primary</item>
+        <item name="android:letterSpacing">0.009</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:lineSpacingExtra">2sp</item>
+    </style>
+    <style name="ASN.Text.Body.M" parent="">
+        <item name="android:textSize">@dimen/asn_text_body_m</item>
+        <item name="android:fontFamily">@font/manrope_regular</item>
+        <item name="fontFamily">@font/manrope_regular</item>
+        <item name="android:textColor">@color/asn_text_secondary</item>
+        <item name="android:letterSpacing">0.014</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:lineSpacingExtra">1sp</item>
+    </style>
+    <style name="ASN.IconButton" parent="">
+        <item name="android:layout_width">@dimen/asn_touch_min</item>
+        <item name="android:layout_height">@dimen/asn_touch_min</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:stateListAnimator">@animator/asn_press</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+    </style>
+</resources>

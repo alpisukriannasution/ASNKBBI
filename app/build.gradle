@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Identitas aplikasi (satu sumber untuk namespace, manifest, dan nama APK).
+def asnAppName   = 'ASN KBBI'
+def asnDeveloper = 'Alpi Sukrian Nasution'
+def asnCompany   = 'ASN Project'
+def asnSuite     = 'ASN Suite'
+def asnAppId     = 'com.asnproject.asnkbbi'
+
+android {
+    namespace asnAppId
+    compileSdk 34
+
+    defaultConfig {
+        applicationId asnAppId
+        minSdk 26
+        targetSdk 34
+        versionCode 4
+        versionName "1.3"
+
+        // Dimasukkan ke <meta-data> di AndroidManifest.xml hasil build.
+        manifestPlaceholders = [
+                asnAppName  : asnAppName,
+                asnDeveloper: asnDeveloper,
+                asnCompany  : asnCompany,
+                asnSuite    : asnSuite
+        ]
+    }
+
+    androidResources {
+        noCompress 'gz'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+
+    // Nama berkas APK hasil build: "ASN KBBI v<versionName>.apk" (mis. "ASN KBBI v1.3.apk").
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            outputFileName = "${asnAppName} v${variant.versionName}.apk"
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+
+    testImplementation 'junit:junit:4.13.2'
+}

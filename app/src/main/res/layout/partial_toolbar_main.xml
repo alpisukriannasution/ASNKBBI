@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Judul "KBBI": rentang selebar layar, tinggi sebesar appbar, teks di tengah (horizontal dan vertikal). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/text_app_title"
+    style="@style/ASN.Text.AppTitle"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/asn_appbar_height"
+    android:background="@color/asn_bg_base"
+    android:ellipsize="end"
+    android:gravity="center"
+    android:maxLines="1"
+    android:text="@string/toolbar_title"
+    android:textAlignment="center" />

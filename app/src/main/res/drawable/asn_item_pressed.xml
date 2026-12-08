@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Umpan balik sentuh baris hasil: lapisan tipis tanpa efek ripple; muncul seketika, memudar halus. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="0"
+    android:exitFadeDuration="@integer/asn_motion_short">
+    <item android:drawable="@color/asn_state_pressed" android:state_pressed="true" />
+    <item android:drawable="@color/asn_state_pressed" android:state_focused="true" />
+    <item android:drawable="@color/asn_transparent" />
+</selector>
