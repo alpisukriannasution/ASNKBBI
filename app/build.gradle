@@ -17,8 +17,8 @@ android {
         applicationId asnAppId
         minSdk 26
         targetSdk 34
-        versionCode 5
-        versionName "1.3.1"
+        versionCode 6
+        versionName "1.3.2"
 
         // Dimasukkan ke <meta-data> di AndroidManifest.xml hasil build.
         manifestPlaceholders = [
@@ -46,7 +46,7 @@ android {
         }
     }
 
-    // Nama berkas APK hasil build: "ASN KBBI v<versionName>.apk" (mis. "ASN KBBI v1.3.1.apk").
+    // Nama berkas APK hasil build: "ASN KBBI v<versionName>.apk" (mis. "ASN KBBI v1.3.2.apk").
     applicationVariants.all { variant ->
         variant.outputs.all {
             outputFileName = "${asnAppName} v${variant.versionName}.apk"
@@ -58,4 +58,24 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
 
     testImplementation 'junit:junit:4.13.2'
+}
+
+// Gagalkan build bila aset kamus hilang atau bukan gzip (mis. berkas terpotong), supaya APK tanpa
+// database tidak pernah sampai ke perangkat dan baru ketahuan sebagai "FileNotFoundException".
+tasks.register('verifyDbAsset') {
+    def asset = file('src/main/assets/databases/data.db.gz')
+    doLast {
+        if (!asset.isFile() || asset.length() < 1024 * 1024) {
+            throw new GradleException("Aset kamus hilang atau terlalu kecil: ${asset}")
+        }
+        asset.withInputStream { s ->
+            if (s.read() != 0x1f || s.read() != 0x8b) {
+                throw new GradleException("Aset kamus bukan berkas gzip yang valid: ${asset}")
+            }
+        }
+    }
+}
+
+tasks.named('preBuild') {
+    dependsOn 'verifyDbAsset'
 }

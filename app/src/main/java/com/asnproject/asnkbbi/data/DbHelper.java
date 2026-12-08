@@ -2,6 +2,7 @@ package com.asnproject.asnkbbi.data;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.AssetManager;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteException;
@@ -9,6 +10,7 @@ import android.util.Log;
 
 import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -23,7 +25,8 @@ final class DbHelper {
     static final String DB_NAME = "data.db";
 
     private static final String TAG = "AsnKbbiDb";
-    private static final String ASSET_PATH = "databases/data.db.gz";
+    private static final String ASSET_DIR = "databases";
+    private static final String ASSET_PATH = ASSET_DIR + "/data.db.gz";
     private static final int DB_VERSION = 1;
     private static final String PREFS = "asn_kbbi_db";
     private static final String KEY_VERSION = "version";
@@ -105,7 +108,7 @@ final class DbHelper {
 
         File tmp = new File(file.getPath() + ".tmp");
         try (InputStream in = new GZIPInputStream(
-                new BufferedInputStream(mContext.getAssets().open(ASSET_PATH), BUFFER_SIZE), BUFFER_SIZE);
+                new BufferedInputStream(openAsset(), BUFFER_SIZE), BUFFER_SIZE);
              FileOutputStream out = new FileOutputStream(tmp)) {
             byte[] buf = new byte[BUFFER_SIZE];
             int n;
@@ -131,6 +134,37 @@ final class DbHelper {
             throw new IOException("Tidak dapat memasang database");
         }
         prefs.edit().putInt(KEY_VERSION, DB_VERSION).apply();
+    }
+
+    /**
+     * Membuka aset database. Bila nama baku tidak ditemukan, dicari berkas .gz lain di folder
+     * aset yang sama; bila tetap tidak ada, galat menyertakan isi folder aset agar penyebabnya
+     * (aset tidak ikut terkemas di APK) langsung terbaca pada kode galat.
+     */
+    private InputStream openAsset() throws IOException {
+        AssetManager am = mContext.getAssets();
+        try {
+            return am.open(ASSET_PATH);
+        } catch (FileNotFoundException first) {
+            String[] names = null;
+            try {
+                names = am.list(ASSET_DIR);
+            } catch (IOException ignored) {
+                // daftar aset tidak tersedia; lanjut ke galat di bawah
+            }
+            if (names != null) {
+                for (String name : names) {
+                    if (name.endsWith(".gz")) {
+                        Log.w(TAG, "Aset baku tidak ada, memakai " + name);
+                        return am.open(ASSET_DIR + "/" + name);
+                    }
+                }
+            }
+            Log.e(TAG, "Aset database tidak ada di APK; isi " + ASSET_DIR + ": "
+                    + (names == null ? "null" : java.util.Arrays.toString(names)), first);
+            throw new FileNotFoundException(ASSET_PATH + " (APK tanpa aset: "
+                    + (names == null ? "?" : String.valueOf(names.length)) + " berkas)");
+        }
     }
 
     private static void deleteQuietly(File f) {

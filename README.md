@@ -4,11 +4,11 @@ Kamus bahasa Indonesia luring untuk Android. Ketik sebagian kata, hasil langsung
 
 | | |
 |---|---|
-| Versi | 1.3.1 Final (versionCode 5) |
+| Versi | 1.3.2 Final (versionCode 6) |
 | Pengembang | Alpi Sukrian Nasution, ASN Project |
 | ID aplikasi | `com.asnproject.asnkbbi` |
 | Android | minimum 8.0 (API 26); compileSdk dan targetSdk 34 |
-| Berkas APK | `ASN KBBI v1.3.1.apk` |
+| Berkas APK | `ASN KBBI v1.3.2.apk` |
 | Data | 190.273 entri (`app/src/main/assets/databases/data.db.gz`) |
 
 ASN KBBI adalah *custom build* dari [Kamus-Inggris-Indonesia](https://github.com/abdularis/Kamus-Inggris-Indonesia) oleh abdularis; dari proyek asal hanya tata letak tampilan kamus yang dipakai. Atribusi lengkap ada di [LICENSES.md](LICENSES.md).
@@ -67,7 +67,7 @@ Prasyarat: JDK 17 dan Android SDK Platform 34 (Build-Tools 34.0.0).
 
 ```bash
 ./gradlew testDebugUnitTest
-./gradlew assembleDebug     # app/build/outputs/apk/debug/ASN KBBI v1.3.1.apk
+./gradlew assembleDebug     # app/build/outputs/apk/debug/ASN KBBI v1.3.2.apk
 ./gradlew assembleRelease   # R8 dan penyusutan resource aktif; tanda tangan rilis disediakan sendiri
 ```
 
@@ -93,6 +93,10 @@ tools/build_kbbi_db.py
 Resource memakai awalan `asn_` untuk token desain ASN Suite. Font Manrope (OFL-1.1) dibundel sebagai tiga berkas statis (bobot 400, 600, 700).
 
 ## Riwayat perubahan
+
+**1.3.2 Final**
+- Perbaikan: pesan "Kamus gagal dibuka… (Kode: FileNotFoundException:databases/data.db.gz)" saat mengetik. Pembukaan aset kini mencari berkas `.gz` lain di folder `databases` bila nama baku tidak ditemukan, dan bila aset memang tidak ada di APK, kode galat menyebutkannya dengan jelas.
+- Build kini gagal bila `data.db.gz` hilang atau bukan gzip (`verifyDbAsset`), dan CI memeriksa bahwa APK debug benar-benar memuat `assets/databases/data.db.gz`.
 
 **1.3.1 Final**
 - Perbaikan: pesan "Kamus gagal dibuka… ruang penyimpanan" muncul saat mengetik padahal ruang penyimpanan lega. Pemasangan dan pembukaan database kini diperiksa (tabel `entries` harus terbaca), mencoba beberapa mode buka, memasang ulang otomatis bila berkas rusak, dan tidak lagi menyalin ulang 35 MB pada setiap ketikan setelah gagal.
