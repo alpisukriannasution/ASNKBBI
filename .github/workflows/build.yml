@@ -26,13 +26,15 @@ jobs:
       - name: Test and build debug APK
         run: gradle --no-daemon testDebugUnitTest assembleDebug
 
-      - name: Verify database asset is packaged in the APK
+      - name: Verify database is packaged in the APK
         run: |
           found=0
           for apk in app/build/outputs/apk/debug/*.apk; do
             found=1
-            unzip -l "$apk" | grep -q 'assets/databases/data.db.gz' \
-              || { echo "data.db.gz tidak ada di $apk"; exit 1; }
+            unzip -l "$apk" > /tmp/apk-list.txt
+            grep -E 'res/raw|assets/' /tmp/apk-list.txt || true
+            grep -q 'res/raw/kbbi_db.bin' /tmp/apk-list.txt \
+              || { echo "kbbi_db.bin tidak ada di $apk"; exit 1; }
           done
           [ "$found" = 1 ] || { echo "APK tidak ditemukan"; exit 1; }
 

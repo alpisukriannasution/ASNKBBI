@@ -2,11 +2,13 @@ package com.asnproject.asnkbbi.data;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.res.AssetManager;
+import android.content.res.Resources;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteException;
 import android.util.Log;
+
+import com.asnproject.asnkbbi.R;
 
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -17,7 +19,7 @@ import java.io.InputStream;
 import java.util.zip.GZIPInputStream;
 
 /**
- * Menyalin database kamus dari aset gzip ke penyimpanan aplikasi (sekali, secara atomik),
+ * Menyalin database kamus dari resource raw gzip ke penyimpanan aplikasi (sekali, secara atomik),
  * lalu membukanya hanya-baca. Berkas yang terpasang selalu diperiksa (tabel dapat dibaca)
  * sebelum dipakai; bila gagal, dipasang ulang satu kali.
  */
@@ -25,8 +27,6 @@ final class DbHelper {
     static final String DB_NAME = "data.db";
 
     private static final String TAG = "AsnKbbiDb";
-    private static final String ASSET_DIR = "databases";
-    private static final String ASSET_PATH = ASSET_DIR + "/data.db.gz";
     private static final int DB_VERSION = 1;
     private static final String PREFS = "asn_kbbi_db";
     private static final String KEY_VERSION = "version";
@@ -116,7 +116,7 @@ final class DbHelper {
             out.flush();
             out.getFD().sync();
         } catch (IOException e) {
-            Log.e(TAG, "Gagal menyalin database dari aset", e);
+            Log.e(TAG, "Gagal menyalin database dari resource", e);
             //noinspection ResultOfMethodCallIgnored
             tmp.delete();
             throw e;
@@ -136,34 +136,13 @@ final class DbHelper {
         prefs.edit().putInt(KEY_VERSION, DB_VERSION).apply();
     }
 
-    /**
-     * Membuka aset database. Bila nama baku tidak ditemukan, dicari berkas .gz lain di folder
-     * aset yang sama; bila tetap tidak ada, galat menyertakan isi folder aset agar penyebabnya
-     * (aset tidak ikut terkemas di APK) langsung terbaca pada kode galat.
-     */
+    /** Membuka database gzip yang dikemas sebagai res/raw/kbbi_db.bin. */
     private InputStream openAsset() throws IOException {
-        AssetManager am = mContext.getAssets();
         try {
-            return am.open(ASSET_PATH);
-        } catch (FileNotFoundException first) {
-            String[] names = null;
-            try {
-                names = am.list(ASSET_DIR);
-            } catch (IOException ignored) {
-                // daftar aset tidak tersedia; lanjut ke galat di bawah
-            }
-            if (names != null) {
-                for (String name : names) {
-                    if (name.endsWith(".gz")) {
-                        Log.w(TAG, "Aset baku tidak ada, memakai " + name);
-                        return am.open(ASSET_DIR + "/" + name);
-                    }
-                }
-            }
-            Log.e(TAG, "Aset database tidak ada di APK; isi " + ASSET_DIR + ": "
-                    + (names == null ? "null" : java.util.Arrays.toString(names)), first);
-            throw new FileNotFoundException(ASSET_PATH + " (APK tanpa aset: "
-                    + (names == null ? "?" : String.valueOf(names.length)) + " berkas)");
+            return mContext.getResources().openRawResource(R.raw.kbbi_db);
+        } catch (Resources.NotFoundException e) {
+            Log.e(TAG, "Resource raw kbbi_db tidak ada di APK", e);
+            throw new FileNotFoundException("res/raw/kbbi_db (tidak ada di APK)");
         }
     }
 

@@ -30,7 +30,7 @@ android {
     }
 
     androidResources {
-        noCompress 'gz'
+        noCompress 'gz', 'bin'
     }
 
     compileOptions {
@@ -63,14 +63,14 @@ dependencies {
 // Gagalkan build bila aset kamus hilang atau bukan gzip (mis. berkas terpotong), supaya APK tanpa
 // database tidak pernah sampai ke perangkat dan baru ketahuan sebagai "FileNotFoundException".
 tasks.register('verifyDbAsset') {
-    def asset = file('src/main/assets/databases/data.db.gz')
+    def asset = file('src/main/res/raw/kbbi_db.bin')
     doLast {
         if (!asset.isFile() || asset.length() < 1024 * 1024) {
-            throw new GradleException("Aset kamus hilang atau terlalu kecil: ${asset}")
+            throw new GradleException("Berkas kamus hilang atau terlalu kecil: ${asset}")
         }
         asset.withInputStream { s ->
             if (s.read() != 0x1f || s.read() != 0x8b) {
-                throw new GradleException("Aset kamus bukan berkas gzip yang valid: ${asset}")
+                throw new GradleException("Berkas kamus bukan berkas gzip yang valid: ${asset}")
             }
         }
     }

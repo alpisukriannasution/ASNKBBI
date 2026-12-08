@@ -9,7 +9,7 @@ Kamus bahasa Indonesia luring untuk Android. Ketik sebagian kata, hasil langsung
 | ID aplikasi | `com.asnproject.asnkbbi` |
 | Android | minimum 8.0 (API 26); compileSdk dan targetSdk 34 |
 | Berkas APK | `ASN KBBI v1.3.2.apk` |
-| Data | 190.273 entri (`app/src/main/assets/databases/data.db.gz`) |
+| Data | 190.273 entri (`app/src/main/res/raw/kbbi_db.bin`) |
 
 ASN KBBI adalah *custom build* dari [Kamus-Inggris-Indonesia](https://github.com/abdularis/Kamus-Inggris-Indonesia) oleh abdularis; dari proyek asal hanya tata letak tampilan kamus yang dipakai. Atribusi lengkap ada di [LICENSES.md](LICENSES.md).
 
@@ -29,7 +29,7 @@ Satu layar, tiga lapisan, tanpa injeksi dependensi; satu-satunya dependensi runt
 
 ```
 DictionaryActivity ──► Dictionary (singleton) ──► DbHelper
-   │ WordAdapter            │ satu thread latar        └─ assets/databases/data.db.gz
+   │ WordAdapter            │ satu thread latar        └─ res/raw/kbbi_db.bin
    │ ResultFormatter        │ cache LRU 100 kueri         (didekompres sekali, atomik,
    └ Speaker (TTS)          └ SearchHelper                 lalu dibuka hanya-baca)
 ```
@@ -54,11 +54,11 @@ Tabel `entries(id, word, key, len, body, more)` dengan indeks `idx_entries_key(k
 - `body`: isi ringkas; `more`: *Contoh* dan *Turunan* (dapat `NULL`).
 - Penanda gaya memakai karakter area pribadi Unicode: `U+E000`/`U+E001` tebal, `U+E002`/`U+E003` miring, `U+E004` pemisah bagian, `U+E005` titik potong isi ringkas/tambahan.
 
-`tools/build_kbbi_db.py` membangun atau merapikan `data.db.gz`. Pembersihan otomatis membuang kurung kosong, tanda baca yatim, serta definisi, contoh, turunan, dan entri ganda.
+`tools/build_kbbi_db.py` membangun atau merapikan database gzip (`kbbi_db.bin`). Pembersihan otomatis membuang kurung kosong, tanda baca yatim, serta definisi, contoh, turunan, dan entri ganda.
 
 ```bash
 python3 tools/build_kbbi_db.py --csv sumber.csv        # bangun dari CSV: kata, lema, pelafalan, makna, contoh, turunan
-python3 tools/build_kbbi_db.py --polish data.db.gz     # rapikan basis data yang ada
+python3 tools/build_kbbi_db.py --polish kbbi_db.bin    # rapikan basis data yang ada
 ```
 
 ## Build
@@ -84,7 +84,7 @@ Identitas build (nama, pengembang, perusahaan, suite, ID aplikasi) didefinisikan
 
 ```
 app/src/main/java/com/asnproject/asnkbbi/{data,ui,util}
-app/src/main/assets/databases/   data.db.gz
+app/src/main/res/raw/            kbbi_db.bin (database gzip)
 app/src/main/res/                anim, animator, drawable, font, interpolator, layout, mipmap-anydpi, values*
 app/src/test/                    SearchHelperTest, WordTest
 tools/build_kbbi_db.py
@@ -95,8 +95,8 @@ Resource memakai awalan `asn_` untuk token desain ASN Suite. Font Manrope (OFL-1
 ## Riwayat perubahan
 
 **1.3.2 Final**
-- Perbaikan: pesan "Kamus gagal dibuka… (Kode: FileNotFoundException:databases/data.db.gz)" saat mengetik. Pembukaan aset kini mencari berkas `.gz` lain di folder `databases` bila nama baku tidak ditemukan, dan bila aset memang tidak ada di APK, kode galat menyebutkannya dengan jelas.
-- Build kini gagal bila `data.db.gz` hilang atau bukan gzip (`verifyDbAsset`), dan CI memeriksa bahwa APK debug benar-benar memuat `assets/databases/data.db.gz`.
+- Perbaikan: pesan "Kamus gagal dibuka… (Kode: FileNotFoundException:databases/data.db.gz)" saat mengetik. Log CI membuktikan APK dibangun tanpa `assets/databases/data.db.gz` padahal berkas ada di sumber. Database gzip kini dikemas sebagai resource `res/raw/kbbi_db.bin` dan dibaca lewat `openRawResource`.
+- Build gagal bila `kbbi_db.bin` hilang atau bukan gzip (`verifyDbAsset`), dan CI memeriksa bahwa APK debug memuat `res/raw/kbbi_db.bin`.
 
 **1.3.1 Final**
 - Perbaikan: pesan "Kamus gagal dibuka… ruang penyimpanan" muncul saat mengetik padahal ruang penyimpanan lega. Pemasangan dan pembukaan database kini diperiksa (tabel `entries` harus terbaca), mencoba beberapa mode buka, memasang ulang otomatis bila berkas rusak, dan tidak lagi menyalin ulang 35 MB pada setiap ketikan setelah gagal.
