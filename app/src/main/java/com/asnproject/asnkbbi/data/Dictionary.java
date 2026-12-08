@@ -5,6 +5,8 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.util.Log;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -21,6 +23,9 @@ public class Dictionary {
     public static final int MAX_RESULT_LIMIT = 30;
 
     private static final int CACHE_SIZE = 100;
+    private static final String TAG = "AsnKbbiDict";
+    /** Setelah gagal membuka, jangan menyalin ulang database pada setiap ketikan. */
+    private static final long RETRY_COOLDOWN_MS = 4000;
     private static final String SQL_PREFIX =
             "SELECT id, COALESCE(word, key), body, more FROM entries WHERE id IN ("
                     + "SELECT id FROM entries WHERE key >= ? AND key < ? ORDER BY len, key LIMIT "
@@ -32,6 +37,10 @@ public class Dictionary {
     private final DbHelper mOpenHelper;
 
     private volatile SQLiteDatabase mDb = null;
+
+    private long mFailedAt = 0;
+    private boolean mFailedNoSpace = false;
+    private String mFailedDetail = "";
 
     private final List<SearchResultListener> mSearchListener;
     private LoadListener mLoadListener;
@@ -72,13 +81,29 @@ public class Dictionary {
 
     private synchronized boolean ensureOpen() {
         if (mDb != null) return true;
-        try {
-            mDb = mOpenHelper.open();
-            return true;
-        } catch (IOException | RuntimeException e) {
-            mDb = null;
+        if (mFailedAt != 0 && SystemClock.elapsedRealtime() - mFailedAt < RETRY_COOLDOWN_MS) {
             return false;
         }
+        try {
+            mDb = mOpenHelper.open();
+            mFailedAt = 0;
+            return true;
+        } catch (IOException | RuntimeException e) {
+            Log.e(TAG, "Kamus gagal dibuka", e);
+            mDb = null;
+            mFailedAt = SystemClock.elapsedRealtime();
+            mFailedNoSpace = LoadError.isNoSpace(e);
+            mFailedDetail = LoadError.describe(e);
+            return false;
+        }
+    }
+
+    private synchronized boolean failedNoSpace() {
+        return mFailedNoSpace;
+    }
+
+    private synchronized String failedDetail() {
+        return mFailedDetail;
     }
 
     public synchronized void close() {
@@ -111,10 +136,14 @@ public class Dictionary {
                 if (seq != mSeq.get()) return;
 
                 if (!ensureOpen()) {
+                    final boolean noSpace = failedNoSpace();
+                    final String detail = failedDetail();
                     mMain.post(new Runnable() {
                         @Override
                         public void run() {
-                            if (seq == mSeq.get() && mLoadListener != null) mLoadListener.onLoadFailed();
+                            if (seq == mSeq.get() && mLoadListener != null) {
+                                mLoadListener.onLoadFailed(noSpace, detail);
+                            }
                         }
                     });
                     return;
@@ -202,7 +231,11 @@ public class Dictionary {
     public interface LoadListener {
         void onLoading();
 
-        void onLoadFailed();
+        /**
+         * @param storageFull true hanya bila penyebabnya benar-benar penyimpanan penuh
+         * @param detail      ringkasan teknis penyebab, untuk laporan bug
+         */
+        void onLoadFailed(boolean storageFull, String detail);
     }
 
     public interface SearchResultListener {

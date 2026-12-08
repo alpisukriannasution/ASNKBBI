@@ -4,11 +4,11 @@ Kamus bahasa Indonesia luring untuk Android. Ketik sebagian kata, hasil langsung
 
 | | |
 |---|---|
-| Versi | 1.3 Final (versionCode 4) |
+| Versi | 1.3.1 Final (versionCode 5) |
 | Pengembang | Alpi Sukrian Nasution, ASN Project |
 | ID aplikasi | `com.asnproject.asnkbbi` |
 | Android | minimum 8.0 (API 26); compileSdk dan targetSdk 34 |
-| Berkas APK | `ASN KBBI v1.3.apk` |
+| Berkas APK | `ASN KBBI v1.3.1.apk` |
 | Data | 190.273 entri (`app/src/main/assets/databases/data.db.gz`) |
 
 ASN KBBI adalah *custom build* dari [Kamus-Inggris-Indonesia](https://github.com/abdularis/Kamus-Inggris-Indonesia) oleh abdularis; dari proyek asal hanya tata letak tampilan kamus yang dipakai. Atribusi lengkap ada di [LICENSES.md](LICENSES.md).
@@ -67,7 +67,7 @@ Prasyarat: JDK 17 dan Android SDK Platform 34 (Build-Tools 34.0.0).
 
 ```bash
 ./gradlew testDebugUnitTest
-./gradlew assembleDebug     # app/build/outputs/apk/debug/ASN KBBI v1.3.apk
+./gradlew assembleDebug     # app/build/outputs/apk/debug/ASN KBBI v1.3.1.apk
 ./gradlew assembleRelease   # R8 dan penyusutan resource aktif; tanda tangan rilis disediakan sendiri
 ```
 
@@ -91,6 +91,13 @@ tools/build_kbbi_db.py
 ```
 
 Resource memakai awalan `asn_` untuk token desain ASN Suite. Font Manrope (OFL-1.1) dibundel sebagai tiga berkas statis (bobot 400, 600, 700).
+
+## Riwayat perubahan
+
+**1.3.1 Final**
+- Perbaikan: pesan "Kamus gagal dibuka… ruang penyimpanan" muncul saat mengetik padahal ruang penyimpanan lega. Pemasangan dan pembukaan database kini diperiksa (tabel `entries` harus terbaca), mencoba beberapa mode buka, memasang ulang otomatis bila berkas rusak, dan tidak lagi menyalin ulang 35 MB pada setiap ketikan setelah gagal.
+- Pesan galat kini sesuai penyebabnya: pesan ruang penyimpanan hanya tampil bila penyimpanan benar-benar penuh (ENOSPC); selain itu ditampilkan kode penyebab teknis untuk laporan bug (juga tercatat di logcat dengan tag `AsnKbbiDb` dan `AsnKbbiDict`).
+- Perbaikan: tombol hapus pencarian tidak lagi berlatar kotak bawaan tema (`ASN.IconButton` kini menimpa `android:background`).
 
 ## Batasan
 

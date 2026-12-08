@@ -113,8 +113,10 @@ public class DictionaryActivity extends AppCompatActivity
     }
 
     @Override
-    public void onLoadFailed() {
-        mMsgText.setText(R.string.db_error);
+    public void onLoadFailed(boolean storageFull, String detail) {
+        String msg = getString(storageFull ? R.string.db_error_storage : R.string.db_error);
+        if (detail != null && detail.length() > 0) msg += "\n" + getString(R.string.db_error_detail, detail);
+        mMsgText.setText(msg);
         mMsgText.setVisibility(View.VISIBLE);
     }
 

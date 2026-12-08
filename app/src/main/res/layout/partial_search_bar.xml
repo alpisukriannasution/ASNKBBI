@@ -40,6 +40,7 @@
         style="@style/ASN.IconButton"
         android:layout_width="@dimen/asn_touch_min"
         android:layout_height="@dimen/asn_touch_min"
+        android:background="@null"
         android:contentDescription="@string/clear_search"
         android:src="@drawable/asn_ic_close"
         android:visibility="gone" />
