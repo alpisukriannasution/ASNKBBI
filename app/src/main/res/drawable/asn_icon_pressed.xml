@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Latar tombol ikon: transparan, berubah ke chip saat ditekan. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:exitFadeDuration="@integer/asn_motion_fade">
+    <item android:state_pressed="true">
+        <shape android:shape="oval">
+            <solid android:color="@color/asn_chip" />
+        </shape>
+    </item>
+    <item android:state_focused="true">
+        <shape android:shape="oval">
+            <solid android:color="@color/asn_chip" />
+        </shape>
+    </item>
+    <item android:drawable="@color/asn_transparent" />
+</selector>

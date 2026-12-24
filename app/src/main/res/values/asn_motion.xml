@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="asn_motion_fade">180</integer>
+    <integer name="asn_motion_reveal">450</integer>
+    <integer name="asn_motion_press_in">200</integer>
+    <integer name="asn_motion_press_out">420</integer>
+    <integer name="asn_motion_expand">380</integer>
+</resources>

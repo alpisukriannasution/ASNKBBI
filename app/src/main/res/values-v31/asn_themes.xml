@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.ASN">
+        <item name="android:windowSplashScreenBackground">@color/asn_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/asn_splash_icon</item>
+    </style>
+</resources>

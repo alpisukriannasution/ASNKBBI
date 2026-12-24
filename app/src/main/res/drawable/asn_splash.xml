@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Latar awal jendela: splash untuk Android 8-11, dan alas efek reveal di semua versi. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/asn_bg" />
+    <item
+        android:width="288dp"
+        android:height="288dp"
+        android:drawable="@drawable/asn_splash_icon"
+        android:gravity="center" />
+</layer-list>
